@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Участники — CrewSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/participants.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="catalog-hero people-hero">
+    <div>
+        <p class="eyebrow">Каталог участников</p>
+        <h1>Профили людей, с которыми можно собрать команду</h1>
+        <p class="hero-note">Откройте карточку участника, чтобы посмотреть описание, контакты и опубликованные проекты.</p>
+    </div>
+</section>
+
+<section class="project-container">
+    {% if participants %}
+    <div class="participants-grid">
+        {% for participant in participants %}
+        <article class="participant-card card">
+            {% if participant.avatar %}
+                <img src="{{ participant.avatar.url }}" alt="Аватар участника" class="participant-avatar-large">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="participant-avatar-large">
+            {% endif %}
+            <h2 class="participant-name">{{ participant.name }} {{ participant.surname }}</h2>
+            <p class="participant-role">{{ participant.about|truncatechars:120|default:"Пользователь пока не заполнил описание." }}</p>
+            <a href="/users/{{ participant.id }}" class="white-button">Посмотреть контакты</a>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if participants.has_other_pages %}
+    <div class="pagination">
+        {% if participants.has_previous %}
+        <a href="?page={{ participants.previous_page_number }}" class="white-button">Назад</a>
+        {% endif %}
+        <span class="page-info">{{ participants.number }} / {{ participants.paginator.num_pages }}</span>
+        {% if participants.has_next %}
+        <a href="?page={{ participants.next_page_number }}" class="white-button">Вперёд</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+        {% include 'includes/empty-project-card.html' with empty_title="Участников пока нет" empty_message="После регистрации пользователи появятся в этом каталоге." button_link="/users/register/" button_text="Зарегистрироваться" %}
+    {% endif %}
+</section>
+{% endblock %}

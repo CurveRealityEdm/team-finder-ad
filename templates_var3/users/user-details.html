@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Профиль — CrewSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-container">
+    <div class="profile-header card">
+        <div class="profile-info">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="Аватар" class="profile-avatar">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="profile-avatar">
+            {% endif %}
+            <div class="profile-details">
+                <p class="eyebrow">Публичный профиль</p>
+                <h1 class="profile-name">{{ user.name }} {{ user.surname }}</h1>
+                <p class="profile-description">{{ user.about|default:"Описание профиля пока не добавлено." }}</p>
+                <div class="profile-contacts">
+                    {% if user.email %}<span>{{ user.email }}</span>{% endif %}
+                    {% if user.phone %}<span>{{ user.phone }}</span>{% endif %}
+                    {% if user.github_url %}<a href="{{ user.github_url }}" target="_blank" rel="noreferrer">GitHub</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <a href="#" class="white-button share-button" data-url="/users/{{ user.id }}">Поделиться профилем</a>
+            {% if request.user.id == user.id %}
+            <a href="/users/edit-profile/" class="black-button">Редактировать</a>
+            <a href="/projects/create-project" class="black-button">Добавить проект</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="section-heading">
+        <h2 class="project-title">Проекты автора</h2>
+        <span class="muted-count">{{ user.owned_projects.all|length }}</span>
+    </div>
+
+    <div class="projects-grid">
+        {% for project in user.owned_projects.all %}
+            {% include 'includes/project-card.html' %}
+        {% empty %}
+            {% include 'includes/empty-project-card.html' with empty_title="Проектов пока нет" empty_message="У этого пользователя пока нет опубликованных проектов." button_link="/projects/create-project" button_text="Создать проект" %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

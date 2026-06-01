@@ -1,0 +1,6 @@
+ .participants-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(245px, 1fr)); gap:18px; }
+.participant-card { padding:22px; display:grid; gap:14px; justify-items:start; }
+.participant-avatar-large { width:76px; height:76px; border-radius:24px; object-fit:cover; }
+.participant-name { margin:0; font-size:22px; letter-spacing:-.03em; }
+.participant-role { margin:0; min-height:54px; color:#4b5563; line-height:1.5; }
+.people-hero { background: linear-gradient(135deg, #0f172a, #0f766e); }

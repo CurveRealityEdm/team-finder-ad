@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Каталог проектов — CrewSpace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/project_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="catalog-hero">
+    <div>
+        <p class="eyebrow">Команды для учебных и pet-проектов</p>
+        <h1>Найди проект, где нужны твои навыки</h1>
+        <p class="hero-note">В каталоге собраны идеи участников: можно посмотреть стек, автора, статус и присоединиться к работе.</p>
+    </div>
+    {% if request.user.is_authenticated %}
+        <a href="/projects/create-project" class="black-button">Опубликовать проект</a>
+    {% endif %}
+</section>
+
+<section class="project-container">
+    <div class="section-heading">
+        <h2 class="project-title">Все проекты</h2>
+        <span class="muted-count">12 карточек на странице</span>
+    </div>
+
+    <div class="skills-filter">
+        <span class="filter-label">Фильтр по навыку</span>
+        <div class="filter-chips">
+            {% for skill in all_skills %}
+            <a href="?skill={{ skill }}" class="filter-chip {% if active_skill == skill %}active{% endif %}">{{ skill }}</a>
+            {% endfor %}
+            {% if active_skill %}
+            <a href="/projects/list" class="filter-reset">Показать всё</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="projects-grid">
+        {% for project in projects %}
+            {% include 'includes/project-card.html' %}
+        {% empty %}
+            {% include 'includes/empty-project-card.html' with empty_title="Проекты не найдены" empty_message="Попробуйте сбросить фильтр или опубликовать первую идею." button_link="/projects/create-project" button_text="Создать проект" %}
+        {% endfor %}
+    </div>
+
+    {% if projects.has_other_pages %}
+    <div class="pagination">
+        {% if projects.has_previous %}
+        <a href="?{% if active_skill %}skill={{ active_skill }}&{% endif %}page={{ projects.previous_page_number }}" class="white-button">Назад</a>
+        {% endif %}
+        <span class="page-info">{{ projects.number }} / {{ projects.paginator.num_pages }}</span>
+        {% if projects.has_next %}
+        <a href="?{% if active_skill %}skill={{ active_skill }}&{% endif %}page={{ projects.next_page_number }}" class="white-button">Вперёд</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

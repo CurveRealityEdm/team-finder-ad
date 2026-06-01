@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16
+    env_file:
+      - .env
+    container_name: crewspace_postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - crewspace_pgdata:/var/lib/postgresql/data
+    restart: always
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: crewspace_web
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - crewspace_media:/app/media
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_HOST=db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: always
+
+volumes:
+  crewspace_pgdata:
+  crewspace_media:

@@ -1,0 +1,30 @@
+{% load static %}
+<article class="project-card card">
+    <div class="project-card-top">
+        <a href="/users/{{ project.owner.id }}/" class="author-line">
+            {% if project.owner.avatar %}
+                <img src="{{ project.owner.avatar.url }}" alt="Аватар автора" class="author-avatar">
+            {% else %}
+                <img src="{% static 'images/default-avatar.png' %}" alt="Аватар по умолчанию" class="author-avatar">
+            {% endif %}
+            <span>{{ project.owner.name }} {{ project.owner.surname }}</span>
+        </a>
+        <span class="project-date">{{ project.created_at|date:"d.m.Y" }}</span>
+    </div>
+
+    <a href="/projects/{{ project.id }}" class="project-name">{{ project.name }}</a>
+    <p class="project-description">{{ project.description|truncatechars:150|default:"Описание проекта пока не заполнено." }}</p>
+
+    <div class="skill-row">
+        {% for skill in project.skills.all|slice:":4" %}
+            <span class="skill-pill">{{ skill.name }}</span>
+        {% empty %}
+            <span class="skill-pill muted">Навыки не указаны</span>
+        {% endfor %}
+    </div>
+
+    <div class="project-card-footer">
+        <span class="project-status {% if project.status == 'closed' %}project-status-closed{% endif %}">{{ project.get_status_display }}</span>
+        <a href="/projects/{{ project.id }}" class="card-link">Подробнее</a>
+    </div>
+</article>
